@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.aquafishstore.TambahIkanController">
+    <content>
+        <VBox spacing="12">
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+
+            <fx:define>
+                <ToggleGroup fx:id="tgKondisi"/>
+            </fx:define>
+
+            <Label text="Tambah Data Ikan" style="-fx-font-size:20px;-fx-font-weight:bold;"/>
+
+            <GridPane hgap="12" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="110" prefWidth="120"/>
+                    <ColumnConstraints minWidth="260" prefWidth="300"/>
+                    <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Nama Ikan:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="fieldNama" promptText="Contoh: Cupang"
+                           onKeyPressed="#onKeyPressedField" onMouseClicked="#onMouseClickedField"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label fx:id="errNama" style="-fx-text-fill:#c0392b;" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+
+                <Label text="Harga (Rp):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="fieldHarga" promptText="Contoh: 5000"
+                           onKeyTyped="#onKeyTypedAngka" onKeyPressed="#onKeyPressedField"
+                           onMouseClicked="#onMouseClickedField"
+                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label fx:id="errHarga" style="-fx-text-fill:#c0392b;" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+
+                <Label text="Ukuran (cm):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="fieldUkuran" promptText="Contoh: 6 atau 6.5"
+                           onKeyTyped="#onKeyTypedAngka" onKeyPressed="#onKeyPressedField"
+                           onMouseClicked="#onMouseClickedField"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label fx:id="errUkuran" style="-fx-text-fill:#c0392b;" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+
+                <Label text="Stok:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="fieldStok" promptText="Contoh: 10"
+                           onKeyTyped="#onKeyTypedAngka" onKeyPressed="#onKeyPressedField"
+                           onMouseClicked="#onMouseClickedField"
+                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label fx:id="errStok" style="-fx-text-fill:#c0392b;" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+
+                <Label text="Jenis Air:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cbJenis" promptText="Pilih jenis air" prefWidth="300"
+                          onAction="#onJenisAction"
+                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label fx:id="errJenis" style="-fx-text-fill:#c0392b;" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+
+                <Label text="Tanggal Masuk:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <DatePicker fx:id="dpTanggal" prefWidth="300" editable="false"
+                            GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label fx:id="errTanggal" style="-fx-text-fill:#c0392b;" GridPane.rowIndex="5" GridPane.columnIndex="2"/>
+
+                <Label text="Kondisi Ikan:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                <HBox spacing="20" GridPane.rowIndex="6" GridPane.columnIndex="1">
+                    <RadioButton fx:id="rbSehat" text="Sehat" toggleGroup="$tgKondisi" selected="true"
+                                 onAction="#onKondisiAction"/>
+                    <RadioButton fx:id="rbPerawatan" text="Perlu Perawatan" toggleGroup="$tgKondisi"
+                                 onAction="#onKondisiAction"/>
+                </HBox>
+
+                <Label text="Catatan:" GridPane.rowIndex="7" GridPane.columnIndex="0" GridPane.valignment="TOP"/>
+                <TextArea fx:id="areaCatatan" promptText="Catatan tambahan (opsional, maks. 100 karakter)"
+                          prefRowCount="3" wrapText="true"
+                          GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                <Label fx:id="lblJumlahKarakter" text="0/100" GridPane.rowIndex="7" GridPane.columnIndex="2"
+                       GridPane.valignment="BOTTOM"/>
+
+                <CheckBox fx:id="chkVerifikasi" text="Saya menyatakan data di atas sudah benar"
+                          GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                <Label fx:id="errVerifikasi" style="-fx-text-fill:#c0392b;" GridPane.rowIndex="8" GridPane.columnIndex="2"/>
+            </GridPane>
+
+            <HBox spacing="10">
+                <Button fx:id="btnSimpan" text="Simpan Ikan" onAction="#onSimpanAction"
+                        style="-fx-background-color:#2c7be5;-fx-text-fill:white;-fx-cursor:hand;"/>
+                <Button fx:id="btnBersih" text="Bersihkan" onAction="#onBersihAction"
+                        style="-fx-background-color:#2c7be5;-fx-text-fill:white;-fx-cursor:hand;"/>
+            </HBox>
+
+            <Label fx:id="lblPesan" wrapText="true"/>
+        </VBox>
+    </content>
+</ScrollPane>

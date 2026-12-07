@@ -1,14 +1,19 @@
 package com.mycompany.aquafishstore;
 
+import java.io.IOException;
+import java.util.Optional;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -16,6 +21,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
@@ -26,6 +32,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import javafx.util.StringConverter;
 
 public class AquaFishGUI extends Application {
@@ -53,20 +60,13 @@ public class AquaFishGUI extends Application {
     private Label lblStatistik;
 
     private VBox panelIkan;
-    private VBox panelTambah;
+    private Node panelTambah;
     private VBox panelTransaksi;
     private VBox panelPelanggan;
 
     private TextField fieldCari;
     private ListView<Ikan> listIkan;
     private TextArea areaDetail;
-
-    private TextField fieldNama;
-    private TextField fieldHarga;
-    private TextField fieldUkuran;
-    private TextField fieldStok;
-    private ComboBox<String> cbJenis;
-    private Label lblPesanTambah;
 
     private ComboBox<Pelanggan> cbPelanggan;
     private ComboBox<Ikan> cbIkanTransaksi;
@@ -89,10 +89,20 @@ public class AquaFishGUI extends Application {
         sceneLogin = buatSceneLogin();
         sceneDashboard = buatSceneDashboard();
 
-        stage.setOnCloseRequest(e -> toko.simpanDataKeFile());
+        stage.setOnCloseRequest(this::onCloseRequest);
 
         tampilkanLogin();
         stage.show();
+    }
+
+    private void onCloseRequest(WindowEvent event) {
+        boolean keluar = AlertUtil.konfirmasi("Keluar Aplikasi",
+                "Yakin ingin menutup aplikasi? Data akan disimpan terlebih dahulu.");
+        if (!keluar) {
+            event.consume();
+            return;
+        }
+        toko.simpanDataKeFile();
     }
 
     private void tampilkanLogin() {
@@ -163,8 +173,17 @@ public class AquaFishGUI extends Application {
         String user = loginUser.getText().trim();
         String pass = loginPass.getText();
 
+        loginUser.setStyle("");
+        loginPass.setStyle("");
+
         if (user.isEmpty() || pass.isEmpty()) {
             loginPesan.setText("Username dan password tidak boleh kosong.");
+            if (user.isEmpty()) {
+                loginUser.setStyle("-fx-border-color:#c0392b;");
+            }
+            if (pass.isEmpty()) {
+                loginPass.setStyle("-fx-border-color:#c0392b;");
+            }
         } else if (user.equals(ADMIN_USER) && pass.equals(ADMIN_PASS)) {
             loginPesan.setText("");
             loginUser.clear();
@@ -173,6 +192,7 @@ public class AquaFishGUI extends Application {
             setStatus("Login berhasil. Selamat datang, " + ADMIN_USER + "!");
         } else {
             loginPesan.setText("Username atau password salah.");
+            AlertUtil.error("Login Gagal", "Username atau password salah.");
             loginPass.clear();
             loginPass.requestFocus();
         }
@@ -285,7 +305,11 @@ public class AquaFishGUI extends Application {
         Button btnReset = new Button("Reset");
         pasangHover(btnReset);
 
-        HBox barCari = new HBox(10, new Label("Cari:"), fieldCari, btnReset);
+        Button btnUbahStok = new Button("Ubah Stok");
+        pasangHover(btnUbahStok);
+        btnUbahStok.setOnAction(e -> ubahStokTerpilih());
+
+        HBox barCari = new HBox(10, new Label("Cari:"), fieldCari, btnReset, btnUbahStok);
         barCari.setAlignment(Pos.CENTER_LEFT);
 
         listIkan = new ListView<>();
@@ -329,106 +353,56 @@ public class AquaFishGUI extends Application {
         return panel;
     }
 
-    private VBox buatPanelTambah() {
-        Label judul = judulPanel("Tambah Data Ikan");
-
-        fieldNama = new TextField();
-        fieldNama.setPromptText("Contoh: Cupang");
-        fieldHarga = new TextField();
-        fieldHarga.setPromptText("Contoh: 5000");
-        fieldUkuran = new TextField();
-        fieldUkuran.setPromptText("Dalam cm, contoh: 6");
-        fieldStok = new TextField();
-        fieldStok.setPromptText("Contoh: 10");
-
-        cbJenis = new ComboBox<>(FXCollections.observableArrayList(
-                "Air Tawar", "Air Laut", "Air Payau"));
-        cbJenis.setValue("Air Tawar");
-
-        lblPesanTambah = new Label();
-
-        Button btnSimpan = new Button("Simpan Ikan");
-        Button btnBersih = new Button("Bersihkan");
-        pasangHover(btnSimpan);
-        pasangHover(btnBersih);
-
-        GridPane form = new GridPane();
-        form.setHgap(12);
-        form.setVgap(12);
-        form.add(new Label("Nama Ikan:"), 0, 0);
-        form.add(fieldNama, 1, 0);
-        form.add(new Label("Harga (Rp):"), 0, 1);
-        form.add(fieldHarga, 1, 1);
-        form.add(new Label("Ukuran (cm):"), 0, 2);
-        form.add(fieldUkuran, 1, 2);
-        form.add(new Label("Stok:"), 0, 3);
-        form.add(fieldStok, 1, 3);
-        form.add(new Label("Jenis Air:"), 0, 4);
-        form.add(cbJenis, 1, 4);
-
-        HBox barisTombol = new HBox(10, btnSimpan, btnBersih);
-
-        cbJenis.setOnAction(e -> setStatus("Jenis air dipilih: " + cbJenis.getValue()));
-
-        btnSimpan.setOnAction(e -> prosesTambahIkan());
-        btnBersih.setOnAction(e -> {
-            bersihkanFormTambah();
-            lblPesanTambah.setText("");
-            setStatus("Form dibersihkan.");
-        });
-
-        VBox panel = new VBox(15, judul, form, barisTombol, lblPesanTambah);
-        panel.setPadding(new Insets(15));
-        return panel;
-    }
-
-    private void prosesTambahIkan() {
-        String nama = fieldNama.getText().trim();
-
+    private Node buatPanelTambah() {
         try {
-            double harga = Double.parseDouble(fieldHarga.getText().trim());
-            double ukuran = Double.parseDouble(fieldUkuran.getText().trim());
-            int stok = Integer.parseInt(fieldStok.getText().trim());
-            String jenis = cbJenis.getValue();
-
-            if (nama.isEmpty() || harga <= 0 || ukuran <= 0 || stok < 0) {
-                tampilPesanTambah("Data tidak valid. Periksa kembali input.", false);
-                return;
-            }
-
-            Ikan ikanBaru;
-            if ("Air Laut".equals(jenis)) {
-                ikanBaru = new IkanAirLaut(nama, harga, ukuran, stok, "Air Laut");
-            } else if ("Air Payau".equals(jenis)) {
-                ikanBaru = new IkanAirPayau(nama, harga, ukuran, stok, "Air Payau");
-            } else {
-                ikanBaru = new IkanAirTawar(nama, harga, ukuran, stok, "Air Tawar");
-            }
-
-            toko.tambahIkan(ikanBaru);
-            toko.simpanDataKeFile();
-            refreshSemua();
-            bersihkanFormTambah();
-            tampilPesanTambah("Ikan \"" + nama + "\" berhasil ditambahkan.", true);
-            setStatus("Data ikan baru tersimpan: " + nama);
-
-        } catch (NumberFormatException ex) {
-            tampilPesanTambah("Harga, ukuran, dan stok harus berupa angka.", false);
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("tambah_ikan.fxml"));
+            Parent root = loader.load();
+            TambahIkanController controller = loader.getController();
+            controller.setKonteks(toko, this::refreshSemua, this::setStatus);
+            return root;
+        } catch (IOException | RuntimeException ex) {
+            AlertUtil.error("Gagal Memuat Form",
+                    "File tambah_ikan.fxml tidak dapat dimuat.\n" + ex.getMessage());
+            VBox cadangan = new VBox(new Label("Form tambah ikan tidak dapat ditampilkan."));
+            cadangan.setPadding(new Insets(15));
+            return cadangan;
         }
     }
 
-    private void tampilPesanTambah(String pesan, boolean sukses) {
-        lblPesanTambah.setStyle(sukses
-                ? "-fx-text-fill:#1e8449;" : "-fx-text-fill:#c0392b;");
-        lblPesanTambah.setText(pesan);
-    }
+    private void ubahStokTerpilih() {
+        Ikan ikan = listIkan.getSelectionModel().getSelectedItem();
+        if (ikan == null) {
+            AlertUtil.warning("Belum Memilih Ikan", "Pilih satu ikan pada daftar terlebih dahulu.");
+            return;
+        }
 
-    private void bersihkanFormTambah() {
-        fieldNama.clear();
-        fieldHarga.clear();
-        fieldUkuran.clear();
-        fieldStok.clear();
-        cbJenis.setValue("Air Tawar");
+        TextInputDialog dialog = new TextInputDialog(String.valueOf(ikan.getStok()));
+        dialog.setTitle("Ubah Stok");
+        dialog.setHeaderText("Ubah stok untuk: " + ikan.getNama());
+        dialog.setContentText("Stok baru:");
+
+        Optional<String> hasil = dialog.showAndWait();
+        if (hasil.isEmpty()) {
+            setStatus("Perubahan stok dibatalkan.");
+            return;
+        }
+
+        try {
+            String teks = hasil.get().trim();
+            if (!teks.matches("\\d{1,4}")) {
+                throw new NumberFormatException("Format stok salah: \"" + teks + "\"");
+            }
+            int stokBaru = Integer.parseInt(teks);
+            ikan.setStok(stokBaru);
+            toko.simpanDataKeFile();
+            refreshSemua();
+            setStatus("Stok " + ikan.getNama() + " diubah menjadi " + stokBaru + ".");
+            AlertUtil.info("Stok Diperbarui",
+                    "Stok " + ikan.getNama() + " sekarang: " + stokBaru);
+        } catch (NumberFormatException ex) {
+            AlertUtil.error("Input Tidak Valid",
+                    "Stok harus berupa bilangan bulat 0-9999.\n" + ex.getMessage());
+        }
     }
 
     private VBox buatPanelTransaksi() {
@@ -494,6 +468,13 @@ public class AquaFishGUI extends Application {
 
         cbIkanTransaksi.setOnAction(e -> hitungEstimasi());
         fieldJumlah.setOnKeyReleased(e -> hitungEstimasi());
+        fieldJumlah.setOnKeyTyped(e -> {
+            String c = e.getCharacter();
+            if (!c.isEmpty() && !Character.isISOControl(c.charAt(0)) && !Character.isDigit(c.charAt(0))) {
+                e.consume();
+                setStatus("Jumlah hanya boleh berisi angka.");
+            }
+        });
 
         btnProses.setOnAction(e -> prosesTransaksi());
         btnLihatLog.setOnAction(e -> {
@@ -512,13 +493,20 @@ public class AquaFishGUI extends Application {
         try {
             int jumlah = Integer.parseInt(fieldJumlah.getText().trim());
             if (ikan != null && jumlah > 0) {
+                lblEstimasi.setStyle("");
                 lblEstimasi.setText(String.format("Estimasi total: Rp%,.0f",
                         ikan.getHarga() * jumlah));
                 return;
             }
         } catch (NumberFormatException ex) {
+            if (!fieldJumlah.getText().trim().isEmpty()) {
+                lblEstimasi.setStyle("-fx-text-fill:#c0392b;");
+                lblEstimasi.setText("Jumlah harus berupa angka bulat.");
+                return;
+            }
         }
 
+        lblEstimasi.setStyle("");
         lblEstimasi.setText("Estimasi total: Rp0");
     }
 
@@ -527,21 +515,61 @@ public class AquaFishGUI extends Application {
         Ikan ikan = cbIkanTransaksi.getValue();
 
         if (pelanggan == null || ikan == null) {
-            areaHasil.setText("GAGAL: pilih pelanggan dan ikan terlebih dahulu.");
+            AlertUtil.warning("Data Belum Lengkap", "Pilih pelanggan dan ikan terlebih dahulu.");
             setStatus("Transaksi gagal: data belum lengkap.");
             return;
         }
 
         try {
             int jumlah = Integer.parseInt(fieldJumlah.getText().trim());
-            String hasil = toko.prosesPembelianGUI(pelanggan, ikan, jumlah);
+
+            if (jumlah <= 0) {
+                AlertUtil.warning("Jumlah Tidak Valid", "Jumlah beli harus lebih dari 0.");
+                return;
+            }
+            if (jumlah > ikan.getStok()) {
+                AlertUtil.warning("Stok Tidak Cukup",
+                        "Stok " + ikan.getNama() + " hanya " + ikan.getStok() + ".");
+                return;
+            }
+
+            ChoiceDialog<String> dialog = new ChoiceDialog<>("Tunai", "Tunai", "Transfer Bank", "QRIS");
+            dialog.setTitle("Metode Pembayaran");
+            dialog.setHeaderText("Pilih metode pembayaran");
+            dialog.setContentText("Metode:");
+            Optional<String> metode = dialog.showAndWait();
+            if (metode.isEmpty()) {
+                setStatus("Transaksi dibatalkan (metode pembayaran tidak dipilih).");
+                return;
+            }
+
+            double total = ikan.getHarga() * jumlah;
+            boolean lanjut = AlertUtil.konfirmasi("Konfirmasi Transaksi",
+                    String.format("%s membeli %d %s%nMetode: %s%nTotal: Rp%,.0f%n%nProses transaksi?",
+                            pelanggan.getNamaPelanggan(), jumlah, ikan.getNama(), metode.get(), total));
+            if (!lanjut) {
+                setStatus("Transaksi dibatalkan pengguna.");
+                return;
+            }
+
+            String hasil = toko.prosesPembelianGUI(pelanggan, ikan, jumlah, metode.get());
             areaHasil.setText(hasil);
-            setStatus(hasil.startsWith("GAGAL") ? "Transaksi gagal." : "Transaksi berhasil.");
             fieldJumlah.clear();
             refreshSemua();
+
+            if (hasil.startsWith("GAGAL")) {
+                setStatus("Transaksi gagal.");
+                AlertUtil.error("Transaksi Gagal", hasil);
+            } else {
+                setStatus("Transaksi berhasil.");
+                AlertUtil.info("Transaksi Berhasil", "Transaksi berhasil dicatat.");
+            }
         } catch (NumberFormatException ex) {
-            areaHasil.setText("GAGAL: jumlah harus berupa angka bulat.");
+            AlertUtil.error("Jumlah Tidak Valid", "Jumlah harus berupa angka bulat.");
             setStatus("Transaksi gagal: jumlah tidak valid.");
+        } catch (RuntimeException ex) {
+            AlertUtil.error("Kesalahan Tidak Terduga", ex.getClass().getSimpleName() + ": " + ex.getMessage());
+            setStatus("Transaksi gagal: terjadi kesalahan.");
         }
     }
 
@@ -571,9 +599,13 @@ public class AquaFishGUI extends Application {
             String nama = fieldNamaPelanggan.getText().trim();
 
             if (id.isEmpty() || nama.isEmpty()) {
-                setStatus("ID dan nama pelanggan tidak boleh kosong.");
+                AlertUtil.warning("Data Kosong", "ID dan nama pelanggan tidak boleh kosong.");
+            } else if (!id.matches("[A-Za-z0-9]{1,10}")) {
+                AlertUtil.warning("Format ID Salah", "ID hanya huruf/angka, maksimal 10 karakter.");
+            } else if (!nama.matches("[\\p{L} .'-]{2,40}")) {
+                AlertUtil.warning("Format Nama Salah", "Nama hanya huruf, 2-40 karakter.");
             } else if (toko.cariPelanggan(id) != null) {
-                setStatus("ID pelanggan sudah digunakan.");
+                AlertUtil.warning("ID Duplikat", "ID pelanggan \"" + id + "\" sudah digunakan.");
             } else {
                 toko.tambahPelanggan(new Pelanggan(id, nama));
                 toko.simpanDataKeFile();
@@ -581,6 +613,7 @@ public class AquaFishGUI extends Application {
                 fieldNamaPelanggan.clear();
                 refreshSemua();
                 setStatus("Pelanggan \"" + nama + "\" berhasil ditambahkan.");
+                AlertUtil.info("Berhasil", "Pelanggan \"" + nama + "\" berhasil ditambahkan.");
             }
         });
 

@@ -307,6 +307,10 @@ public class TokoIkan implements Serializable {
     }
 
     public String prosesPembelianGUI(Pelanggan pelanggan, Ikan ikan, int jumlah) {
+        return prosesPembelianGUI(pelanggan, ikan, jumlah, "Tunai");
+    }
+
+    public String prosesPembelianGUI(Pelanggan pelanggan, Ikan ikan, int jumlah, String metode) {
         if (pelanggan == null || ikan == null) {
             return "GAGAL: pelanggan dan ikan harus dipilih.";
         }
@@ -322,6 +326,7 @@ public class TokoIkan implements Serializable {
         catatLogTransaksi("Pembelian oleh " + pelanggan.getNamaPelanggan()
                 + " | Ikan: " + ikan.getNama()
                 + " | Jumlah: " + jumlah
+                + " | Bayar: " + metode
                 + " | Total: Rp" + String.format("%.0f", total));
 
         simpanDataKeFile();
@@ -330,6 +335,7 @@ public class TokoIkan implements Serializable {
                 + "Pelanggan : " + pelanggan.getNamaPelanggan() + "\n"
                 + "Ikan      : " + ikan.getNama() + "\n"
                 + "Jumlah    : " + jumlah + "\n"
+                + "Pembayaran: " + metode + "\n"
                 + String.format("Total     : Rp%,.0f%n", total)
                 + "Sisa stok : " + ikan.getStok() + "\n"
                 + "Transaksi berhasil dicatat ke log.";

@@ -9,6 +9,9 @@ public abstract class Ikan implements Serializable {
     private double harga;
     private double ukuran;
     private int stok;
+    private java.time.LocalDate tanggalMasuk;
+    private String kondisi;
+    private String catatan;
 
     private static int totalIkan = 0;
 
@@ -59,6 +62,30 @@ public abstract class Ikan implements Serializable {
             this.stok = stok;
         }
     }
+    
+    public java.time.LocalDate getTanggalMasuk() {
+        return tanggalMasuk;
+    }
+
+    public void setTanggalMasuk(java.time.LocalDate tanggalMasuk) {
+        this.tanggalMasuk = tanggalMasuk;
+    }
+
+    public String getKondisi() {
+        return kondisi;
+    }
+
+    public void setKondisi(String kondisi) {
+        this.kondisi = kondisi;
+    }
+
+    public String getCatatan() {
+        return catatan;
+    }
+
+    public void setCatatan(String catatan) {
+        this.catatan = catatan;
+    }
 
     public static int getTotalIkan() {
         return totalIkan;
@@ -102,12 +129,15 @@ public abstract class Ikan implements Serializable {
         return "-";
     }
 
-    public String getDetailTeks() {
+        public String getDetailTeks() {
         return "Nama       : " + nama + "\n"
                 + String.format("Harga      : Rp%,.0f%n", harga)
                 + "Ukuran     : " + ukuran + " cm\n"
                 + "Stok       : " + stok + "\n"
                 + "Jenis Air  : " + getJenisTeks() + "\n"
-                + "Habitat    : " + getHabitatTeks();
+                + "Habitat    : " + getHabitatTeks()
+                + (kondisi == null ? "" : "\nKondisi    : " + kondisi)
+                + (tanggalMasuk == null ? "" : "\nTgl Masuk  : " + tanggalMasuk)
+                + (catatan == null || catatan.isEmpty() ? "" : "\nCatatan    : " + catatan);
     }
 }
