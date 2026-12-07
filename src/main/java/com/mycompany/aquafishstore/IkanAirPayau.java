@@ -1,6 +1,8 @@
 package com.mycompany.aquafishstore;
 
 public class IkanAirPayau extends Ikan implements DapatDirawat {
+    private static final long serialVersionUID = 1L;
+
     private String jenisAir;
 
     public IkanAirPayau(String nama, double harga, double ukuran,
@@ -42,5 +44,15 @@ public class IkanAirPayau extends Ikan implements DapatDirawat {
     @Override
     public void tampilkanTipsPerawatan() {
         System.out.println("Tips: Pantau salinitas air dan lakukan penggantian air secara teratur.");
+    }
+
+    @Override
+    public String getJenisTeks() {
+        return "Air Payau";
+    }
+
+    @Override
+    public String getHabitatTeks() {
+        return "Air payau dengan salinitas yang sesuai.";
     }
 }

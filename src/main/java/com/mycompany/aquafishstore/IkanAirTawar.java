@@ -1,6 +1,8 @@
 package com.mycompany.aquafishstore;
 
 public class IkanAirTawar extends Ikan implements DapatDibeli, DapatDirawat {
+    private static final long serialVersionUID = 1L;
+
     private String jenisAir;
 
     public IkanAirTawar(String nama, double harga, double ukuran,
@@ -47,5 +49,15 @@ public class IkanAirTawar extends Ikan implements DapatDibeli, DapatDirawat {
     @Override
     public void tampilkanTipsPerawatan() {
         System.out.println("Tips: Jaga kebersihan akuarium dan beri pakan sesuai kebutuhan.");
+    }
+
+    @Override
+    public String getJenisTeks() {
+        return "Air Tawar";
+    }
+
+    @Override
+    public String getHabitatTeks() {
+        return "Air tawar bersih dengan suhu stabil.";
     }
 }

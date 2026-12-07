@@ -88,4 +88,26 @@ public abstract class Ikan implements Serializable {
             System.out.println("Jumlah pembelian tidak valid atau stok tidak cukup.");
         }
     }
+
+    public String getInfoTeks() {
+        return String.format("%-14s | %-9s | Rp%,.0f | %.1f cm | stok: %d",
+                nama, getJenisTeks(), harga, ukuran, stok);
+    }
+
+    public String getJenisTeks() {
+        return "-";
+    }
+
+    public String getHabitatTeks() {
+        return "-";
+    }
+
+    public String getDetailTeks() {
+        return "Nama       : " + nama + "\n"
+                + String.format("Harga      : Rp%,.0f%n", harga)
+                + "Ukuran     : " + ukuran + " cm\n"
+                + "Stok       : " + stok + "\n"
+                + "Jenis Air  : " + getJenisTeks() + "\n"
+                + "Habitat    : " + getHabitatTeks();
+    }
 }

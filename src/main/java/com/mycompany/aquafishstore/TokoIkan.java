@@ -230,4 +230,108 @@ public class TokoIkan implements Serializable {
             System.out.println("Gagal membaca log: " + e.getMessage());
         }
     }
+
+    public ArrayList<Ikan> getSemuaIkan() {
+        return new ArrayList<>(daftarIkan);
+    }
+
+    public ArrayList<Ikan> cariIkanMengandung(String kataKunci) {
+        ArrayList<Ikan> hasil = new ArrayList<>();
+        String kata = (kataKunci == null) ? "" : kataKunci.trim().toLowerCase();
+
+        for (Ikan ikan : daftarIkan) {
+            if (kata.isEmpty() || ikan.getNama().toLowerCase().contains(kata)) {
+                hasil.add(ikan);
+            }
+        }
+
+        return hasil;
+    }
+
+    public ArrayList<Pelanggan> getSemuaPelanggan() {
+        return new ArrayList<>(daftarPelanggan.values());
+    }
+
+    public String getDaftarPelangganTeks() {
+        if (daftarPelanggan.isEmpty()) {
+            return "Belum ada data pelanggan.";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+
+        for (Pelanggan p : daftarPelanggan.values()) {
+            sb.append(nomor++).append(". [").append(p.getIdPelanggan())
+                    .append("] ").append(p.getNamaPelanggan()).append("\n");
+        }
+
+        return sb.toString();
+    }
+
+    public String getLogTransaksiTeks() {
+        File file = new File(FILE_LOG);
+
+        if (!file.exists()) {
+            return "Belum ada log transaksi.";
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        try (Scanner pembaca = new Scanner(file)) {
+            while (pembaca.hasNextLine()) {
+                sb.append(pembaca.nextLine()).append("\n");
+            }
+        } catch (IOException e) {
+            return "Gagal membaca log: " + e.getMessage();
+        }
+
+        return sb.length() == 0 ? "File log masih kosong." : sb.toString();
+    }
+
+    public void isiDataAwalJikaKurang() {
+        if (daftarIkan.size() < 3) {
+            daftarIkan.add(new IkanAirTawar("Guppy", 3000, 4, 20, "Air Tawar"));
+            daftarIkan.add(new IkanAirTawar("Koi", 75000, 25, 6, "Air Tawar"));
+            daftarIkan.add(new IkanAirLaut("Badut (Clownfish)", 85000, 8, 10, "Air Laut"));
+            daftarIkan.add(new IkanAirPayau("Archerfish", 45000, 12, 8, "Air Payau"));
+            Ikan.setTotalIkan(daftarIkan.size());
+        }
+
+        if (!daftarPelanggan.containsKey("02")) {
+            daftarPelanggan.put("02", new Pelanggan("02", "Budi"));
+        }
+
+        if (!daftarPelanggan.containsKey("03")) {
+            daftarPelanggan.put("03", new Pelanggan("03", "Citra"));
+        }
+    }
+
+    public String prosesPembelianGUI(Pelanggan pelanggan, Ikan ikan, int jumlah) {
+        if (pelanggan == null || ikan == null) {
+            return "GAGAL: pelanggan dan ikan harus dipilih.";
+        }
+
+        if (jumlah <= 0 || jumlah > ikan.getStok()) {
+            return "GAGAL: jumlah tidak valid atau stok tidak cukup (stok: "
+                    + ikan.getStok() + ").";
+        }
+
+        double total = ikan.getHarga() * jumlah;
+        ikan.beli(jumlah);
+
+        catatLogTransaksi("Pembelian oleh " + pelanggan.getNamaPelanggan()
+                + " | Ikan: " + ikan.getNama()
+                + " | Jumlah: " + jumlah
+                + " | Total: Rp" + String.format("%.0f", total));
+
+        simpanDataKeFile();
+
+        return "=========== STRUK PEMBELIAN ===========\n"
+                + "Pelanggan : " + pelanggan.getNamaPelanggan() + "\n"
+                + "Ikan      : " + ikan.getNama() + "\n"
+                + "Jumlah    : " + jumlah + "\n"
+                + String.format("Total     : Rp%,.0f%n", total)
+                + "Sisa stok : " + ikan.getStok() + "\n"
+                + "Transaksi berhasil dicatat ke log.";
+    }
 }

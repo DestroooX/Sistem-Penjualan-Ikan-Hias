@@ -1,6 +1,8 @@
 package com.mycompany.aquafishstore;
 
 public class IkanAirLaut extends Ikan implements DapatDibeli {
+    private static final long serialVersionUID = 1L;
+
     private String jenisAir;
 
     public IkanAirLaut(String nama, double harga, double ukuran,
@@ -42,5 +44,15 @@ public class IkanAirLaut extends Ikan implements DapatDibeli {
     @Override
     public void prosesPembelian(int jumlah) {
         beli(jumlah);
+    }
+
+    @Override
+    public String getJenisTeks() {
+        return "Air Laut";
+    }
+
+    @Override
+    public String getHabitatTeks() {
+        return "Air laut dengan kadar garam dan kualitas air terjaga.";
     }
 }
